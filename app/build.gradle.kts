@@ -16,6 +16,10 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            applicationIdSuffix = ".v4test"
+            versionNameSuffix = "-test"
+        }
         release {
             isMinifyEnabled = false
         }

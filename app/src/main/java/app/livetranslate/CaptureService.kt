@@ -159,10 +159,10 @@ class CaptureService : Service() {
         settleMs = prefs.settleMs
         val tgt = prefs.target
         recognizer = makeRecognizer(src)
-        translator = if (prefs.engine == "mlkit") {
-            MlKitTranslator(src, tgt)
-        } else {
-            GeminiTranslator(prefs.apiKey, prefs.model, src, tgt)
+        translator = when (prefs.engine) {
+            "mlkit" -> MlKitTranslator(src, tgt)
+            "gemini" -> GeminiTranslator(prefs.apiKey, prefs.model, src, tgt)
+            else -> ClaudeTranslator(prefs.claudeKey, prefs.claudeModel, src, tgt)
         }
 
         val bounds = wm.maximumWindowMetrics.bounds

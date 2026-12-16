@@ -65,7 +65,36 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Gemini API key (ใช้เฉพาะตัวแปล Gemini)" />
+            android:text="Claude API key (ใช้เมื่อเลือกตัวแปล Claude)" />
+
+        <EditText
+            android:id="@+id/etClaudeKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="sk-ant-..."
+            android:inputType="textPassword"
+            android:singleLine="true" />
+
+        <TextView
+            style="@android:style/TextAppearance.Material.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="ชื่อโมเดล Claude" />
+
+        <EditText
+            android:id="@+id/etClaudeModel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:singleLine="true" />
+
+        <TextView
+            style="@android:style/TextAppearance.Material.Caption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Gemini API key (ใช้เมื่อเลือกตัวแปล Gemini)" />
 
         <EditText
             android:id="@+id/etKey"

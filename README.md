@@ -21,7 +21,8 @@
 
 ## ตั้งค่าครั้งแรก
 
-- **Gemini API key**: สร้างฟรีที่ https://aistudio.google.com/apikey แล้ววางในแอป
+- **Claude API key** (ตัวแปลเริ่มต้น): สร้างที่ https://console.anthropic.com แล้ววางในแอป โมเดลเริ่มต้น `claude-haiku-5-5` (เร็วและถูก) ถ้าอยากได้คุณภาพสูงขึ้นเปลี่ยนเป็น `claude-sonnet-5-5`
+- **Gemini API key** (ทางเลือก): สร้างฟรีที่ https://aistudio.google.com/apikey แล้ววางในแอป
 - **ชื่อโมเดล**: ค่าเริ่มต้น `gemini-3.8-flash` ถ้าอยากเร็ว/ประหยัดโควตาขึ้น ลอง `gemini-3.5-flash-lite` ถ้าโมเดลถูกเลิกใช้ ให้ดูชื่อล่าสุดที่ https://ai.google.dev/gemini-api/docs/models
 - **ML Kit**: ไม่ต้องใช้ key ครั้งแรกต้องมีเน็ตเพื่อโหลดโมเดลภาษา หลังจากนั้นแปลออฟไลน์ได้
 

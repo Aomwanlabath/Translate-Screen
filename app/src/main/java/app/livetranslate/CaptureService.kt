@@ -103,6 +103,15 @@ class CaptureService : Service() {
     private var lastChange = 0L
     private var shownAt = 0L
 
+    // ตัวนับไว้ดูสถานะในแถบแจ้งเตือน
+    private var frames = 0
+    @Volatile private var ocrRuns = 0
+    @Volatile private var rawBlocks = 0
+    @Volatile private var matchedBlocks = 0
+    @Volatile private var lastErr = ""
+    private var lastStatusAt = 0L
+    private var lastStatus = ""
+
     // ใช้จาก worker thread เท่านั้น
     private val cache = object : LinkedHashMap<String, String>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > CACHE_MAX
@@ -212,7 +221,34 @@ class CaptureService : Service() {
         } catch (e: Exception) {
             Log.e(TAG, "tick error", e)
         }
+        publishStatus()
         if (running) loop.postDelayed(tickRunnable, POLL_MS)
+    }
+
+    private fun publishStatus() {
+        val now = SystemClock.uptimeMillis()
+        if (now - lastStatusAt < 1500) return
+        lastStatusAt = now
+        val sig = latestSig
+        val bright = if (sig == null) -1 else sig.average().toInt()
+        val st = when (state) {
+            St.SETTLING -> "รอหน้าจอนิ่ง"
+            St.WORKING -> "กำลังอ่าน/แปล"
+            St.SHOWN -> "แสดงผลแล้ว"
+            St.PAUSED -> "พัก"
+        }
+        val warn = when {
+            frames == 0 -> "\n⚠ ยังไม่ได้ภาพจากหน้าจอ (ลองเลือกแชร์ \"ทั้งหน้าจอ\" ใหม่)"
+            bright in 0..8 -> "\n⚠ ภาพที่จับได้เป็นสีดำ (เลือกแชร์ผิดแอป หรือแอปนั้นกันการจับภาพ)"
+            else -> ""
+        }
+        val err = if (lastErr.isNotEmpty()) "\nข้อผิดพลาดล่าสุด: $lastErr" else ""
+        val text = "$st | เฟรม $frames | ความสว่าง $bright\n" +
+            "OCR $ocrRuns ครั้ง | พบข้อความ $rawBlocks กล่อง | ตรงภาษา $matchedBlocks กล่อง$warn$err"
+        if (text != lastStatus) {
+            lastStatus = text
+            updateNotification(text)
+        }
     }
 
     private fun step() {
@@ -221,6 +257,7 @@ class CaptureService : Service() {
         if (frame != null) {
             latest = frame
             latestSig = signature(frame)
+            frames++
         }
         val cur = latestSig ?: return
 
@@ -314,6 +351,9 @@ class CaptureService : Service() {
             val t = b.lines.joinToString(joiner) { it.text }.trim()
             if (r.width() < 12 || r.height() < 12 || !Langs.looksLike(src, t)) null else Block(r, t)
         }
+        ocrRuns++
+        rawBlocks = result.textBlocks.size
+        matchedBlocks = blocks.size
         if (blocks.isEmpty()) return emptyList()
 
         val missing = blocks.map { it.text }.distinct().filter { !cache.containsKey(it) }
@@ -509,7 +549,8 @@ class CaptureService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setContentTitle("Live Translate")
-            .setContentText(text)
+            .setContentText(text.lineSequence().first())
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setOngoing(true)
             .setContentIntent(open)
@@ -532,6 +573,7 @@ class CaptureService : Service() {
 
     private fun reportError(e: Exception) {
         val msg = e.cause?.message ?: e.message ?: e.javaClass.simpleName
+        lastErr = msg
         toast("แปลไม่สำเร็จ: $msg")
         updateNotification("ผิดพลาด: $msg")
     }

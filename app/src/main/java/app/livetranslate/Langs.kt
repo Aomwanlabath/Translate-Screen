@@ -41,6 +41,6 @@ object Langs {
         if (letters == 0) return false
         val hits = scriptOf(code).findAll(text).count()
         if (code == "en" && hits < 2) return false
-        return hits >= 1 && hits.toDouble() / letters >= 0.4
+        return hits >= 1 && hits.toDouble() / letters >= 0.25
     }
 }

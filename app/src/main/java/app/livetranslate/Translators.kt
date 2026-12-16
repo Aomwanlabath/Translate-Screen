@@ -95,11 +95,22 @@ class GeminiTranslator(
                     )
             )
 
-        val (code, text) = postJson(
-            "https://generativelanguage.googleapis.com/v1beta/models/${model.trim()}:generateContent",
-            mapOf("x-goog-api-key" to apiKey),
-            body.toString()
-        )
+        // โมเดลหลักก่อน ถ้า Google ตอบว่าคนใช้เยอะ (429/500/503/504) ลองซ้ำแล้วสลับไปโมเดลสำรอง
+        val models = listOf(model.trim(), model.trim(), "gemini-3.5-flash-lite", "gemini-3.5-flash-lite")
+            .let { l -> if (model.trim() == "gemini-3.5-flash-lite") listOf(l[0], l[0], l[0]) else l }
+        var code = 0
+        var text = ""
+        for ((i, m) in models.withIndex()) {
+            val r = postJson(
+                "https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent",
+                mapOf("x-goog-api-key" to apiKey),
+                body.toString()
+            )
+            code = r.first
+            text = r.second
+            if (code in 200..299 || code !in listOf(429, 500, 503, 504)) break
+            if (i < models.size - 1) Thread.sleep(700)
+        }
         if (code !in 200..299) throw IOException("Gemini $code: ${errorMessage(text)}")
 
         val out = JSONObject(text)

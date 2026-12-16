@@ -32,7 +32,11 @@ class MainActivity : Activity() {
     private lateinit var etModel: EditText
     private lateinit var tvStatus: TextView
 
+    private lateinit var etClaudeKey: EditText
+    private lateinit var etClaudeModel: EditText
+
     private val engines = listOf(
+        "claude" to "Claude AI — แปลเป็นธรรมชาติ ต้องใช้เน็ต",
         "gemini" to "Gemini AI — แปลเป็นธรรมชาติ ต้องใช้เน็ต",
         "mlkit" to "ML Kit — ฟรี แปลในเครื่อง คุณภาพพื้นฐาน",
     )
@@ -53,6 +57,8 @@ class MainActivity : Activity() {
         spSpeed = findViewById(R.id.spSpeed)
         etKey = findViewById(R.id.etKey)
         etModel = findViewById(R.id.etModel)
+        etClaudeKey = findViewById(R.id.etClaudeKey)
+        etClaudeModel = findViewById(R.id.etClaudeModel)
         tvStatus = findViewById(R.id.tvStatus)
 
         fill(spSource, Langs.sources.map { it.label }, Langs.sources.indexOfFirst { it.code == prefs.source })
@@ -61,6 +67,8 @@ class MainActivity : Activity() {
         fill(spSpeed, speeds.map { it.second }, speeds.indexOfFirst { it.first == prefs.settleMs })
         etKey.setText(prefs.apiKey)
         etModel.setText(prefs.model)
+        etClaudeKey.setText(prefs.claudeKey)
+        etClaudeModel.setText(prefs.claudeModel)
 
         findViewById<TextView>(R.id.tvHelp).text =
             "วิธีใช้: กด \"เริ่มแปลอัตโนมัติ\" → อนุญาตการแสดงทับแอปอื่น → เลือก \"แชร์ทั้งหน้าจอ\" " +
@@ -95,6 +103,8 @@ class MainActivity : Activity() {
         prefs.settleMs = speeds[spSpeed.selectedItemPosition].first
         prefs.apiKey = etKey.text.toString()
         prefs.model = etModel.text.toString()
+        prefs.claudeKey = etClaudeKey.text.toString()
+        prefs.claudeModel = etClaudeModel.text.toString()
     }
 
     private fun refreshStatus() {
@@ -104,6 +114,10 @@ class MainActivity : Activity() {
     private fun startFlow() {
         if (prefs.source == prefs.target) {
             toast("ภาษาต้นทางกับปลายทางเหมือนกัน")
+            return
+        }
+        if (prefs.engine == "claude" && prefs.claudeKey.isBlank()) {
+            toast("ใส่ Claude API key ก่อน หรือเปลี่ยนไปใช้ ML Kit")
             return
         }
         if (prefs.engine == "gemini" && prefs.apiKey.isBlank()) {
